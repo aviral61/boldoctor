@@ -1,7 +1,7 @@
 pipeline {
     agent any
     environment {
-        DOCKER_HOST = 'tcp://host.docker.internal:2375'
+        DOCKER_HOST = 'tcp://localhost:2375'
     }
     stages {
         stage('1. Checkout Code') {
@@ -22,7 +22,7 @@ pipeline {
                 echo 'Testing BolDoctor app...'
                 sh 'docker run -d --name boldoctor-test -p 8081:80 boldoctor:latest || true'
                 sh 'sleep 3'
-                sh 'curl -f http://host.docker.internal:8081 || exit 1'
+                sh 'curl -f http://localhost:8081 || exit 1'
                 sh 'docker stop boldoctor-test || true'
                 sh 'docker rm boldoctor-test || true'
             }
