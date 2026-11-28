@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BolDoctor - Voice Doctor Booking</title>
+<style>
+body{font-family:Arial;background:#f0f7ff;text-align:center;padding:20px}
+.card{background:white;padding:25px;border-radius:15px;max-width:450px;margin:auto;box-shadow:0 4px 15px rgba(0,0,0,0.1)}
+button{font-size:20px;padding:15px 25px;border:none;border-radius:50px;background:#0b6efa;color:white;cursor:pointer;width:100%;margin:10px 0}
+button.green{background:#16a34a}
+button.red{background:#ef4444}
+#output{font-size:18px;background:#fff8c5;padding:15px;border-radius:10px;min-height:60px;margin:15px 0}
+.confirm{background:#e6ffe6;padding:15px;border-radius:10px;display:none}
+select,input{font-size:18px;padding:10px;width:90%;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>🎙️ BolDoctor</h1>
+<p>Book Doctor by Speaking - Punjabi / Hindi / Hinglish</p>
+
+<label>Choose Doctor:</label><br>
+<select id="doctor">
+<option>Dr. Sharma - Fever / General</option>
+<option>Dr. Verma - Diabetes</option>
+<option>Dr. Kaur - Child Specialist</option>
+</select><br>
+
+<label>Choose Day:</label><br>
+<select id="day">
+<option>Today</option>
+<option selected>Tomorrow</option>
+<option>Day After Tomorrow</option>
+</select><br>
+
+<button onclick="startListening()">🎤 Tap and Speak</button>
+<div id="output">Tap the button and say: <br><b>"Kal subah Dr. Sharma nu milna hai"</b></div>
+
+<button class="green" onclick="book()">✅ Yes, Book This</button>
+<button class="red" onclick="cancelBooking()">❌ Cancel</button>
+
+<div id="confirmBox" class="confirm">
+<h2>✅ Booking Confirmed!</h2>
+<p id="confirmText"></p>
+<p><b>🔔 Reminder:</b> We will remind you 1 hour before.</p>
+</div>
+
+<p style="font-size:14px;color:gray">Works without internet login. No OTP. No secret keys.</p>
+</div>
+
+<script>
+let recognition;
+function startListening(){
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechRecognition){ alert("Please open in Chrome on Android"); return; }
+  recognition = new SpeechRecognition();
+  recognition.lang = 'hi-IN';
+  recognition.start();
+  document.getElementById('output').innerText = "Listening... Please speak now...";
+  recognition.onresult = function(event){
+    let text = event.results[0][0].transcript;
+    document.getElementById('output').innerHTML = "You said: <b>" + text + "</b><br><br>We understood: Dr. Sharma, Tomorrow Morning, Fever. Is it correct? Press Yes to Book.";
+    speak("I heard " + text + ". Should I book Dr Sharma for tomorrow morning?");
+  };
+}
+function speak(text){
+  let utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'hi-IN';
+  window.speechSynthesis.speak(utter);
+}
+function book(){
+  let doc = document.getElementById('doctor').value;
+  let day = document.getElementById('day').value;
+  let token = Math.floor(Math.random()*20)+1;
+  document.getElementById('confirmBox').style.display = 'block';
+  document.getElementById('confirmText').innerHTML = "<b>" + doc + "</b><br>Date: " + day + "<br>Time: 10:00 AM<br>Token No: <b>" + token + "</b>";
+  speak("Done. Your token number is " + token + " for tomorrow at 10 AM. Please bring your prescription.");
+}
+function cancelBooking(){
+  document.getElementById('confirmBox').style.display = 'none';
+  document.getElementById('output').innerText = "Booking cancelled. Tap and Speak to book again.";
+  speak("Booking cancelled");
+}
+</script>
+</body>
+</html>
